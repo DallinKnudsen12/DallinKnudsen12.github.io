@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 300" width="800" height="300" role="img" aria-label="Chart of the audio frequency bands from 20 Hz to 20 kHz">
+<rect width="800" height="300" rx="16" fill="#fffaf2"/>
+<text x="60" y="38" font-family="Georgia, serif" font-size="20" fill="#2d2a32" font-weight="700">Where instruments live: 20 Hz – 20 kHz</text>
+<rect x="60.0" y="70" width="108.3" height="150" rx="8" fill="#6c5ce7" opacity="0.85"/>
+<text x="115.7" y="150" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#1e1e24">Sub</text>
+<rect x="171.3" y="70" width="141.6" height="150" rx="8" fill="#0984e3" opacity="0.85"/>
+<text x="243.6" y="150" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#1e1e24">Bass</text>
+<rect x="315.9" y="70" width="67.2" height="150" rx="8" fill="#00b894" opacity="0.85"/>
+<text x="351.1" y="150" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#1e1e24">Low mids</text>
+<rect x="386.2" y="70" width="137.5" height="150" rx="8" fill="#fdcb6e" opacity="0.85"/>
+<text x="456.4" y="150" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#1e1e24">Mids</text>
+<rect x="526.7" y="70" width="108.3" height="150" rx="8" fill="#e17055" opacity="0.85"/>
+<text x="582.3" y="150" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#1e1e24">High mids</text>
+<rect x="638.0" y="70" width="119.0" height="150" rx="8" fill="#d63031" opacity="0.85"/>
+<text x="699.0" y="150" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#1e1e24">Air</text>
+<text x="60.0" y="245" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" fill="#4a4752">20</text>
+<text x="171.3" y="245" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" fill="#4a4752">60</text>
+<text x="315.9" y="245" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" fill="#4a4752">250</text>
+<text x="386.2" y="245" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" fill="#4a4752">500</text>
+<text x="526.7" y="245" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" fill="#4a4752">2k</text>
+<text x="638.0" y="245" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" fill="#4a4752">6k</text>
+<text x="760.0" y="245" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" fill="#4a4752">20k Hz</text>
+<text x="60" y="280" font-family="Arial, sans-serif" font-size="13" fill="#4a4752">Kick &amp; bass → Sub/Bass · Vocals &amp; guitars → Mids · Cymbals &amp; breath → High mids/Air</text>
+</svg>

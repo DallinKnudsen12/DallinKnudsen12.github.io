@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Art of Mixing Music</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="favicon.svg">
+</head>
+<body id="top">
+
+  <div id="header">
+    <h1>The Art of Mixing Music</h1>
+    <p>How a pile of separate recordings becomes one finished song</p>
+  </div>
+
+  <div id="topnav">
+    <a href="#what">What is mixing?</a>
+    <a href="#steps">My mixing steps</a>
+    <a href="#frequencies">Frequencies</a>
+    <a href="#video">Video</a>
+    <a href="#data">Music data</a>
+    <a href="index.html">← Back to my résumé</a>
+  </div>
+
+  <div id="wrapper">
+
+    <div id="main">
+
+      <div class="card" id="what">
+        <h2>What is mixing?</h2>
+        <p>
+          When a song is recorded, every instrument ends up on its own track: the kick drum, the bass,
+          the guitars, the vocals, and so on. <strong>Mixing</strong> is the job of blending those tracks
+          into one stereo song where every part can be heard, nothing fights for space, and the whole thing
+          hits you the way the artist intended.
+        </p>
+        <figure class="figure">
+          <img src="mixing-console.svg" alt="Illustration of an eight-channel mixing console with knobs, level meters and faders">
+          <figcaption>Each channel strip controls one track: knobs for EQ, meters for level, a fader for volume.</figcaption>
+        </figure>
+        <p>
+          I got into mixing because it is half science and half taste. The tools are technical, but the
+          decisions are creative: what should feel big, what should sit in the background, and what should
+          make you turn the volume up.
+        </p>
+      </div>
+
+      <div class="card" id="steps">
+        <h2>My mixing steps</h2>
+        <p>This is the order I work in when I start a new mix:</p>
+        <ol class="steps">
+          <li>Organize the session
+            <ul>
+              <li>Name and color-code every track</li>
+              <li>Group drums, music and vocals onto buses</li>
+              <li>Delete silence and noise between parts</li>
+            </ul>
+          </li>
+          <li>Gain staging and a static balance
+            <ul>
+              <li>Set every track to a healthy level with no clipping</li>
+              <li>Use only faders and panning to get a rough mix</li>
+            </ul>
+          </li>
+          <li>EQ: give each instrument its own space
+            <ul>
+              <li>Cut low rumble from tracks that don't need bass</li>
+              <li>Cut before you boost</li>
+              <li>Carve room for the vocal in the mids</li>
+            </ul>
+          </li>
+          <li>Compression: control the dynamics
+            <ul>
+              <li>Even out vocals so every word is heard</li>
+              <li>Add punch to drums with a slower attack</li>
+            </ul>
+          </li>
+          <li>Space and depth
+            <ul>
+              <li>Reverb pushes sounds back in the room</li>
+              <li>Delay adds width without washing things out</li>
+            </ul>
+          </li>
+          <li>Automation and final checks
+            <ul>
+              <li>Ride levels so the chorus lifts</li>
+              <li>Check on headphones, car speakers and a phone</li>
+              <li>Take a break and listen again with fresh ears</li>
+            </ul>
+          </li>
+        </ol>
+        <p class="tip"><strong>Tip:</strong> reference a professional song in the same genre at the same volume. Your ears adjust fast, and a reference keeps you honest.</p>
+      </div>
+
+      <div class="card" id="frequencies">
+        <h2>Frequencies: where instruments live</h2>
+        <p>
+          Human hearing runs from about 20 Hz to 20,000 Hz. Most muddy mixes happen because too many
+          instruments pile up in the same range. Knowing where each one lives tells you what to cut.
+        </p>
+        <figure class="figure">
+          <img src="frequency-bands.svg" alt="Chart showing the audio frequency bands sub, bass, low mids, mids, high mids and air">
+          <figcaption>The six frequency bands I think in when I EQ.</figcaption>
+        </figure>
+      </div>
+
+      <div class="card" id="video">
+        <h2>The Art of Mixing, explained</h2>
+        <p>
+          David Gibson's <em>The Art of Mixing</em> is the idea that changed how I think about a mix: picture
+          every sound as an object placed in a 3D space between the speakers. Volume moves it forward,
+          panning moves it left and right, and EQ moves it up and down.
+        </p>
+        <div class="video-frame">
+          <iframe src="https://www.youtube.com/embed/TEjOdqZFvhY"
+                  title="The Art Of Mixing - David Gibson"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  referrerpolicy="strict-origin-when-cross-origin"
+                  allowfullscreen></iframe>
+        </div>
+      </div>
+
+      <div class="card" id="data">
+        <h2>Music by the numbers</h2>
+        <p>
+          Mixing decisions are shaped by what listeners actually play. This interactive Tableau dashboard
+          explores Spotify chart data: hover, click and filter to dig in.
+        </p>
+        <div class="tableau-frame">
+          <tableau-viz id="tableauViz"
+                       src="https://public.tableau.com/views/SpotifyWebinar/Dashboard1"
+                       toolbar="bottom"
+                       hide-tabs>
+          </tableau-viz>
+        </div>
+      </div>
+
+      <div class="card" id="more">
+        <h2>Play my mixing game</h2>
+        <p>
+          I built <strong>Mix Snake</strong> with help from AI: a snake game where every track you eat
+          adds a new instrument to the beat, and the tempo climbs as your mix grows.
+        </p>
+        <a class="button" href="mix-snake.html">Play Mix Snake</a>
+        <a class="button alt" href="index.html">Back to my résumé</a>
+        <a class="button alt" href="#top">Back to top ↑</a>
+      </div>
+
+    </div>
+
+    <div id="sidebar">
+      <h3>Quick glossary</h3>
+      <ul>
+        <li><strong>Fader:</strong> the slider that sets a track's volume.</li>
+        <li><strong>Pan:</strong> places a sound left or right.</li>
+        <li><strong>EQ:</strong> boosts or cuts frequency ranges.</li>
+        <li><strong>Compressor:</strong> narrows the gap between loud and quiet.</li>
+        <li><strong>Reverb:</strong> simulates the sound of a room.</li>
+        <li><strong>Bus:</strong> a channel that groups several tracks.</li>
+      </ul>
+      <h3>Jump to</h3>
+      <ul>
+        <li><a href="#steps">My mixing steps</a></li>
+        <li><a href="#video">The video</a></li>
+        <li><a href="#data">Tableau dashboard</a></li>
+        <li><a href="#more">Mix Snake game</a></li>
+      </ul>
+    </div>
+
+  </div>
+
+  <div id="footer">
+    <p>Dallin Knudsen · Built from a blank HTML file with my own stylesheet. · <a href="index.html">Professional résumé</a> · <a href="#top">Back to top</a></p>
+  </div>
+
+  <script type="module" src="https://public.tableau.com/javascripts/api/tableau.embedding.3.latest.min.js"></script>
+</body>
+</html>
