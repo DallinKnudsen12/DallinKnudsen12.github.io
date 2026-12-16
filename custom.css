@@ -1,0 +1,76 @@
+/* custom.css — my overrides on top of the Start Bootstrap Resume theme */
+
+:root {
+  --accent: #1f4e79;        /* deep finance blue */
+  --accent-light: #e8f0f8;
+  --accent-dark: #163a5b;
+}
+
+/* Recolor the theme's orange accent to blue */
+.bg-primary { background-color: var(--accent) !important; }
+.text-primary { color: var(--accent) !important; }
+a { color: var(--accent); }
+a:hover { color: var(--accent-dark); }
+
+/* Sidebar profile picture: white ring */
+#sideNav .img-profile {
+  border-color: rgba(255, 255, 255, 0.35);
+  background: #fff;
+}
+
+/* Comfortable reading width for résumé text */
+.resume-section-content { max-width: 60rem; }
+.resume-section-content p,
+.resume-section-content li { font-size: 1.05rem; line-height: 1.65; }
+
+/* Job / school entries as soft cards */
+.resume-item {
+  border-left: 4px solid var(--accent);
+  background: #fafbfc;
+  padding: 1.1rem 1.4rem;
+  border-radius: 0 0.5rem 0.5rem 0;
+}
+.resume-item ul { margin-bottom: 0; padding-left: 1.2rem; }
+.resume-item .date-badge {
+  display: inline-block;
+  background: var(--accent-light);
+  color: var(--accent-dark);
+  font-weight: 700;
+  font-size: 0.9rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 1rem;
+  white-space: nowrap;
+}
+
+/* Skill pills */
+.skill-pill {
+  display: inline-block;
+  margin: 0 0.5rem 0.6rem 0;
+  padding: 0.45rem 1rem;
+  border-radius: 2rem;
+  border: 1px solid var(--accent);
+  color: var(--accent-dark);
+  font-weight: 600;
+  background: #fff;
+}
+.skill-pill i, .skill-pill svg { margin-right: 0.45rem; }
+
+/* Highlight cards */
+.highlight-card {
+  background: var(--accent-light);
+  border-radius: 0.75rem;
+  padding: 1.25rem;
+  height: 100%;
+  text-align: center;
+}
+.highlight-card .big { font-size: 2.2rem; font-weight: 800; color: var(--accent); line-height: 1; }
+.highlight-card .small-label { color: #495057; margin-top: 0.4rem; }
+
+.btn-accent {
+  background: var(--accent);
+  color: #fff;
+  border-radius: 2rem;
+  padding: 0.55rem 1.4rem;
+  font-weight: 700;
+}
+.btn-accent:hover { background: var(--accent-dark); color: #fff; }

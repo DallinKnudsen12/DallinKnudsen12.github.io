@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mix Snake — build the beat</title>
+<link rel="icon" href="../assets/img/favicon.svg">
+<style>
+  :root {
+    --bg: #15161b;
+    --panel: #1f2129;
+    --panel-2: #282b35;
+    --line: #363a46;
+    --text: #eceef3;
+    --muted: #a9aebb;
+    --gold: #f2c14e;
+    --red: #ef5d60;
+    --blue: #5fa8ff;
+    --green: #5ad1a0;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(ellipse at top, #22252f 0%, var(--bg) 60%);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  header {
+    width: 100%;
+    max-width: 1060px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 1.2rem 0.4rem;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  header h1 { margin: 0; font-size: 1.7rem; letter-spacing: 0.5px; }
+  header h1 span { color: var(--gold); }
+  header nav a {
+    color: var(--text);
+    text-decoration: none;
+    border: 1px solid var(--line);
+    padding: 0.45rem 0.9rem;
+    border-radius: 20px;
+    margin-left: 0.4rem;
+    font-size: 0.92rem;
+  }
+  header nav a:hover { border-color: var(--gold); color: var(--gold); }
+  .tagline { width: 100%; max-width: 1060px; padding: 0 1.2rem; color: var(--muted); margin: 0 0 0.8rem; }
+
+  main {
+    width: 100%;
+    max-width: 1060px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 1.2rem;
+    padding: 0 1.2rem 1.5rem;
+  }
+  .stage {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 0.9rem;
+  }
+  .hud { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; margin-bottom: 0.8rem; }
+  .stat { background: var(--panel-2); border-radius: 10px; padding: 0.45rem 0.6rem; text-align: center; }
+  .stat .label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
+  .stat .value { font-size: 1.35rem; font-weight: 700; }
+  .stat .value.gold { color: var(--gold); }
+
+  .board-wrap { position: relative; width: 100%; aspect-ratio: 1 / 1; max-width: 620px; margin: 0 auto; }
+  canvas { width: 100%; height: 100%; display: block; border-radius: 12px; background: #101116; touch-action: none; }
+
+  .overlay {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 1.5rem;
+    background: rgba(13, 14, 18, 0.88);
+    border-radius: 12px;
+  }
+  .overlay.hidden { display: none; }
+  .overlay h2 { margin: 0 0 0.4rem; font-size: 2rem; }
+  .overlay p { color: var(--muted); max-width: 26rem; margin: 0.3rem 0; line-height: 1.5; }
+  .overlay .big { color: var(--gold); font-size: 2.6rem; font-weight: 800; margin: 0.3rem 0; }
+
+  button {
+    font: inherit; cursor: pointer; border: 0; border-radius: 24px;
+    padding: 0.65rem 1.4rem; font-weight: 700;
+    background: var(--gold); color: #1b1b1b; margin: 0.35rem;
+  }
+  button:hover { filter: brightness(1.08); }
+  button.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
+  button.ghost.on { border-color: var(--green); color: var(--green); }
+  .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.2rem; margin-top: 0.7rem; }
+
+  aside { display: flex; flex-direction: column; gap: 1.2rem; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 0.9rem 1rem; }
+  .panel h3 { margin: 0 0 0.6rem; font-size: 1rem; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
+
+  .mixer { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.35rem; }
+  .strip {
+    background: var(--panel-2); border-radius: 8px; padding: 0.4rem 0.2rem;
+    display: flex; flex-direction: column; align-items: center; gap: 0.35rem;
+    opacity: 0.35; transition: opacity 0.3s; cursor: pointer; user-select: none;
+  }
+  .strip.on { opacity: 1; }
+  .strip.muted .meter-fill { background: #555 !important; }
+  .strip.muted .name { text-decoration: line-through; }
+  .meter { width: 12px; height: 90px; background: #111; border-radius: 4px; position: relative; overflow: hidden; }
+  .meter-fill { position: absolute; bottom: 0; left: 0; right: 0; height: 0%; border-radius: 4px; transition: height 0.09s linear; }
+  .strip .name { font-size: 0.65rem; font-weight: 700; letter-spacing: 0.5px; }
+  .hint { font-size: 0.8rem; color: var(--muted); margin: 0.6rem 0 0; }
+
+  .legend { list-style: none; padding: 0; margin: 0; font-size: 0.9rem; }
+  .legend li { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.5rem; color: var(--text); }
+  .dot { width: 16px; height: 16px; border-radius: 4px; flex-shrink: 0; }
+  .keys { font-size: 0.88rem; color: var(--muted); line-height: 1.6; margin: 0; }
+  kbd { background: var(--panel-2); border: 1px solid var(--line); border-radius: 4px; padding: 0 0.35rem; color: var(--text); font-size: 0.8rem; }
+
+  .pad { display: none; grid-template-columns: repeat(3, 56px); gap: 6px; justify-content: center; margin-top: 0.8rem; }
+  .pad button { margin: 0; padding: 0; height: 52px; border-radius: 12px; background: var(--panel-2); color: var(--text); font-size: 1.3rem; }
+  .pad .blank { visibility: hidden; }
+
+  .toast {
+    position: absolute; left: 50%; top: 12px; transform: translateX(-50%);
+    background: rgba(242, 193, 78, 0.95); color: #1b1b1b; font-weight: 700;
+    padding: 0.35rem 0.9rem; border-radius: 20px; font-size: 0.9rem;
+    opacity: 0; transition: opacity 0.25s; pointer-events: none; white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
+
+  @media (max-width: 860px) {
+    main { grid-template-columns: 1fr; }
+    .pad { display: grid; }
+    .hud { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Mix <span>Snake</span></h1>
+  <nav>
+    <a href="../scratch/index.html">← The Art of Mixing</a>
+    <a href="../index.html">Résumé</a>
+  </nav>
+</header>
+<p class="tagline">Every track you eat adds an instrument to the beat. The bigger the mix, the faster the tempo.</p>
+
+<main>
+  <section class="stage">
+    <div class="hud">
+      <div class="stat"><div class="label">Score</div><div class="value" id="score">0</div></div>
+      <div class="stat"><div class="label">Tempo</div><div class="value" id="bpm">90</div></div>
+      <div class="stat"><div class="label">Layers</div><div class="value" id="layers">0/6</div></div>
+      <div class="stat"><div class="label">Best</div><div class="value gold" id="best">0</div></div>
+    </div>
+
+    <div class="board-wrap">
+      <canvas id="board" width="640" height="640" aria-label="Snake game board"></canvas>
+      <div class="toast" id="toast"></div>
+
+      <div class="overlay" id="startScreen">
+        <h2>Mix Snake</h2>
+        <p>Steer the snake into <strong>track tiles</strong>. Each one unmutes a new instrument: kick, hats, snare, bass, chords, then lead.</p>
+        <p>Every bite speeds up the tempo, and the snake moves on the beat. Grab power-ups, dodge feedback, and see how big a mix you can build.</p>
+        <div class="row">
+          <button id="startBtn">▶ Start mixing</button>
+        </div>
+        <div class="row">
+          <button class="ghost on" id="wallsBtn" title="Toggle walls">Walls: ON</button>
+          <button class="ghost on" id="soundBtn" title="Toggle sound">Sound: ON</button>
+        </div>
+      </div>
+
+      <div class="overlay hidden" id="pauseScreen">
+        <h2>Paused</h2>
+        <p>Press <kbd>Space</kbd> or the button to keep mixing.</p>
+        <div class="row"><button id="resumeBtn">Resume</button></div>
+      </div>
+
+      <div class="overlay hidden" id="overScreen">
+        <h2 id="overTitle">Mix crashed!</h2>
+        <div class="big" id="finalScore">0</div>
+        <p id="overDetail"></p>
+        <div class="row">
+          <button id="againBtn">↻ Mix again</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="pad" aria-label="On-screen arrow controls">
+      <span class="blank"></span><button data-dir="up" aria-label="Up">▲</button><span class="blank"></span>
+      <button data-dir="left" aria-label="Left">◀</button><button data-dir="pause" aria-label="Pause">❚❚</button><button data-dir="right" aria-label="Right">▶</button>
+      <span class="blank"></span><button data-dir="down" aria-label="Down">▼</button><span class="blank"></span>
+    </div>
+  </section>
+
+  <aside>
+    <div class="panel">
+      <h3>Your mixer</h3>
+      <div class="mixer" id="mixer"></div>
+      <p class="hint">Click a channel to mute or unmute it while you play.</p>
+    </div>
+
+    <div class="panel">
+      <h3>Tiles</h3>
+      <ul class="legend">
+        <li><span class="dot" style="background:#5ad1a0"></span>Track: +10, adds a layer, +4 BPM</li>
+        <li><span class="dot" style="background:#f2c14e"></span>Gold record: +50 bonus</li>
+        <li><span class="dot" style="background:#5fa8ff"></span>Compressor: half speed for 6 s</li>
+        <li><span class="dot" style="background:#b39ddb"></span>Mute: pass through yourself for 6 s</li>
+        <li><span class="dot" style="background:#ef5d60"></span>Feedback: avoid! A new one appears every 4 tracks</li>
+      </ul>
+    </div>
+
+    <div class="panel">
+      <h3>Controls</h3>
+      <p class="keys">
+        <kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> to steer<br>
+        <kbd>Space</kbd> pause · <kbd>M</kbd> sound on/off<br>
+        On a phone: swipe the board or use the pad.
+      </p>
+    </div>
+  </aside>
+</main>
+
+<script>
+(() => {
+  // ---------- Setup ----------
+  const GRID = 20;
+  const canvas = document.getElementById('board');
+  const ctx = canvas.getContext('2d');
+  const CELL = canvas.width / GRID;
+  const $ = id => document.getElementById(id);
+
+  const LAYERS = [
+    { key: 'kick',   name: 'KICK',  color: '#ef8354' },
+    { key: 'hats',   name: 'HATS',  color: '#f2c14e' },
+    { key: 'snare',  name: 'SNARE', color: '#5ad1a0' },
+    { key: 'bass',   name: 'BASS',  color: '#5fa8ff' },
+    { key: 'chords', name: 'KEYS',  color: '#b39ddb' },
+    { key: 'lead',   name: 'LEAD',  color: '#f78fb3' },
+  ];
+
+  const POWERUPS = {
+    gold:  { color: '#f2c14e', label: 'Gold record! +50' },
+    comp:  { color: '#5fa8ff', label: 'Compressor: slow-mo' },
+    mute:  { color: '#b39ddb', label: 'Mute: ghost mode' },
+  };
+
+  let state;
+  let walls = true;
+  let soundOn = true;
+  let best = 0;
+  try { best = parseInt(localStorage.getItem('mixSnakeBest') || '0', 10) || 0; } catch (e) { best = 0; }
+  $('best').textContent = best;
+
+  // ---------- Mixer UI ----------
+  const mixerEl = $('mixer');
+  const muted = {};
+  LAYERS.forEach((l, i) => {
+    const strip = document.createElement('div');
+    strip.className = 'strip';
+    strip.id = 'strip-' + l.key;
+    strip.innerHTML = `<div class="meter"><div class="meter-fill" style="background:${l.color}"></div></div><div class="name">${l.name}</div>`;
+    strip.addEventListener('click', () => {
+      muted[l.key] = !muted[l.key];
+      strip.classList.toggle('muted', muted[l.key]);
+    });
+    mixerEl.appendChild(strip);
+  });
+  function pulse(key, amount) {
+    const fill = document.querySelector(`#strip-${key} .meter-fill`);
+    if (!fill) return;
+    fill.style.height = (muted[key] ? 8 : amount) + '%';
+    setTimeout(() => { fill.style.height = '6%'; }, 90);
+  }
+
+  // ---------- Audio engine (Web Audio, all synthesized) ----------
+  let ac = null, master = null, noiseBuf = null;
+  function initAudio() {
+    if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    ac = new AC();
+    const comp = ac.createDynamicsCompressor();
+    comp.threshold.value = -14; comp.ratio.value = 4;
+    master = ac.createGain();
+    master.gain.value = soundOn ? 0.6 : 0;
+    master.connect(comp); comp.connect(ac.destination);
+    noiseBuf = ac.createBuffer(1, ac.sampleRate * 0.5, ac.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  const midi = n => 440 * Math.pow(2, (n - 69) / 12);
+
+  function env(g, t, peak, dur) {
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + 0.005);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  }
+  function kick(t) {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.setValueAtTime(150, t);
+    o.frequency.exponentialRampToValueAtTime(42, t + 0.14);
+    env(g, t, 1.0, 0.22);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.25);
+  }
+  function noise(t, freq, dur, peak, type = 'highpass') {
+    const s = ac.createBufferSource(); s.buffer = noiseBuf;
+    const f = ac.createBiquadFilter(); f.type = type; f.frequency.value = freq;
+    const g = ac.createGain(); env(g, t, peak, dur);
+    s.connect(f); f.connect(g); g.connect(master); s.start(t); s.stop(t + dur + 0.02);
+  }
+  function snare(t) {
+    noise(t, 1200, 0.16, 0.5);
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'triangle'; o.frequency.value = 190; env(g, t, 0.35, 0.1);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.12);
+  }
+  function tone(t, note, dur, type, peak, cutoff) {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.value = midi(note);
+    env(g, t, peak, dur);
+    if (cutoff) {
+      const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = cutoff;
+      o.connect(f); f.connect(g);
+    } else o.connect(g);
+    g.connect(master); o.start(t); o.stop(t + dur + 0.05);
+  }
+  function blip(up = true) {
+    if (!ac || !soundOn) return;
+    const t = ac.currentTime;
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'square';
+    o.frequency.setValueAtTime(up ? 660 : 400, t);
+    o.frequency.exponentialRampToValueAtTime(up ? 1320 : 60, t + (up ? 0.08 : 0.5));
+    env(g, t, 0.18, up ? 0.12 : 0.55);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.6);
+  }
+
+  // A-minor loop: Am – F – C – G, one chord per bar of 16 steps
+  const ROOTS = [45, 41, 48, 43];
+  const CHORDS = [[57, 60, 64], [53, 57, 60], [55, 60, 64], [55, 59, 62]];
+  const LEAD = [[69, 72, 76, 72], [69, 72, 77, 72], [67, 72, 76, 79], [67, 71, 74, 79]];
+
+  function playStep(step, layers) {
+    const bar = Math.floor(step / 16) % 4;
+    const s = step % 16;
+    const on = k => layers > LAYERS.findIndex(l => l.key === k) && !muted[k];
+    const stepLen = 60 / state.bpm / 4;
+    const t = ac ? ac.currentTime + 0.01 : 0;
+    const audible = ac && soundOn;
+
+    if (layers > 0 && (s === 0 || s === 6 || s === 8 || s === 11)) { if (on('kick') && audible) kick(t); pulse('kick', 95); }
+    if (layers > 1 && s % 2 === 0) { if (on('hats') && audible) noise(t, 7000, 0.04, s % 4 === 2 ? 0.22 : 0.12); pulse('hats', s % 4 === 2 ? 70 : 45); }
+    if (layers > 2 && (s === 4 || s === 12)) { if (on('snare') && audible) snare(t); pulse('snare', 90); }
+    if (layers > 3 && [0, 3, 6, 8, 10, 14].includes(s)) {
+      if (on('bass') && audible) tone(t, ROOTS[bar] + (s === 10 ? 7 : 0), stepLen * 1.8, 'sawtooth', 0.35, 700);
+      pulse('bass', 80);
+    }
+    if (layers > 4 && (s === 0 || s === 8)) {
+      if (on('chords') && audible) CHORDS[bar].forEach(n => tone(t, n, stepLen * 7, 'triangle', 0.09));
+      pulse('chords', 75);
+    }
+    if (layers > 5 && s % 4 === 2) {
+      if (on('lead') && audible) tone(t, LEAD[bar][(s >> 2) % 4] + 12, stepLen * 1.6, 'square', 0.06, 2500);
+      pulse('lead', 70);
+    }
+  }
+
+  // ---------- Game logic ----------
+  function freshState() {
+    const mid = Math.floor(GRID / 2);
+    return {
+      snake: [{ x: mid, y: mid }, { x: mid - 1, y: mid }, { x: mid - 2, y: mid }],
+      dir: { x: 1, y: 0 },
+      queue: [],
+      food: null,
+      power: null,
+      powerTimer: 0,
+      hazards: [],
+      score: 0,
+      eaten: 0,
+      layers: 0,
+      bpm: 90,
+      step: 0,
+      slowUntil: 0,
+      ghostUntil: 0,
+      running: false,
+      paused: false,
+      over: false,
+      particles: [],
+    };
+  }
+
+  function occupied(x, y) {
+    return state.snake.some(p => p.x === x && p.y === y) ||
+           state.hazards.some(h => h.x === x && h.y === y) ||
+           (state.food && state.food.x === x && state.food.y === y) ||
+           (state.power && state.power.x === x && state.power.y === y);
+  }
+  function freeCell() {
+    for (let tries = 0; tries < 500; tries++) {
+      const x = Math.floor(Math.random() * GRID), y = Math.floor(Math.random() * GRID);
+      const head = state.snake[0];
+      if (!occupied(x, y) && Math.abs(x - head.x) + Math.abs(y - head.y) > 2) return { x, y };
+    }
+    return null;
+  }
+  function spawnFood() {
+    const c = freeCell();
+    const layer = LAYERS[state.layers % LAYERS.length];
+    state.food = c ? { ...c, color: state.layers < LAYERS.length ? layer.color : '#5ad1a0' } : null;
+  }
+  function maybeSpawnPower() {
+    if (state.power || Math.random() > 0.35) return;
+    const kinds = Object.keys(POWERUPS);
+    const kind = kinds[Math.floor(Math.random() * kinds.length)];
+    const c = freeCell();
+    if (c) { state.power = { ...c, kind }; state.powerTimer = 60; }
+  }
+
+  function toast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.remove('show'), 1400);
+  }
+
+  function burst(x, y, color) {
+    for (let i = 0; i < 14; i++) {
+      const a = Math.random() * Math.PI * 2, sp = 1 + Math.random() * 3;
+      state.particles.push({ x: (x + 0.5) * CELL, y: (y + 0.5) * CELL, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, color });
+    }
+  }
+
+  function setDir(nx, ny) {
+    if (!state.running || state.paused) return;
+    const last = state.queue.length ? state.queue[state.queue.length - 1] : state.dir;
+    if (nx === -last.x && ny === -last.y) return;      // no reversing into yourself
+    if (nx === last.x && ny === last.y) return;
+    if (state.queue.length < 3) state.queue.push({ x: nx, y: ny });
+  }
+
+  function tick() {
+    if (state.queue.length) state.dir = state.queue.shift();
+    const head = state.snake[0];
+    let nx = head.x + state.dir.x, ny = head.y + state.dir.y;
+    const now = performance.now();
+    const ghost = now < state.ghostUntil;
+
+    if (!walls) { nx = (nx + GRID) % GRID; ny = (ny + GRID) % GRID; }
+    else if (nx < 0 || ny < 0 || nx >= GRID || ny >= GRID) return gameOver('You hit the wall.');
+
+    if (state.hazards.some(h => h.x === nx && h.y === ny)) return gameOver('Feedback squeal! You hit a red tile.');
+    const willGrow = state.food && state.food.x === nx && state.food.y === ny;
+    const body = willGrow ? state.snake : state.snake.slice(0, -1);
+    if (!ghost && body.some(p => p.x === nx && p.y === ny)) return gameOver('You ran into your own cable.');
+
+    state.snake.unshift({ x: nx, y: ny });
+
+    if (willGrow) {
+      state.eaten++;
+      state.score += 10;
+      if (state.layers < LAYERS.length) {
+        toast(LAYERS[state.layers].name + ' unmuted!');
+        state.layers++;
+        $('strip-' + LAYERS[state.layers - 1].key).classList.add('on');
+      }
+      state.bpm = Math.min(180, state.bpm + 4);
+      burst(nx, ny, state.food.color);
+      blip(true);
+      if (state.eaten % 4 === 0) {
+        const c = freeCell();
+        if (c) { state.hazards.push(c); toast('Feedback appeared — watch out!'); }
+      }
+      spawnFood();
+      maybeSpawnPower();
+    } else {
+      state.snake.pop();
+    }
+
+    if (state.power) {
+      if (state.power.x === nx && state.power.y === ny) {
+        const k = state.power.kind;
+        if (k === 'gold') state.score += 50;
+        if (k === 'comp') state.slowUntil = now + 6000;
+        if (k === 'mute') state.ghostUntil = now + 6000;
+        toast(POWERUPS[k].label);
+        burst(nx, ny, POWERUPS[k].color);
+        blip(true);
+        state.power = null;
+      } else if (--state.powerTimer <= 0) {
+        state.power = null;
+      }
+    }
+
+    playStep(state.step, state.layers);
+    state.step++;
+    updateHud();
+  }
+
+  function updateHud() {
+    $('score').textContent = state.score;
+    const slow = performance.now() < state.slowUntil;
+    $('bpm').textContent = slow ? Math.round(state.bpm / 2) + '*' : state.bpm;
+    $('layers').textContent = state.layers + '/' + LAYERS.length;
+  }
+
+  function gameOver(reason) {
+    state.running = false;
+    state.over = true;
+    blip(false);
+    const newBest = state.score > best;
+    if (newBest) {
+      best = state.score;
+      try { localStorage.setItem('mixSnakeBest', String(best)); } catch (e) {}
+      $('best').textContent = best;
+    }
+    $('overTitle').textContent = newBest ? 'New best mix!' : 'Mix crashed!';
+    $('finalScore').textContent = state.score;
+    $('overDetail').textContent = `${reason} You built ${state.layers} of ${LAYERS.length} layers and reached ${state.bpm} BPM.`;
+    $('overScreen').classList.remove('hidden');
+  }
+
+  // ---------- Loop: the snake moves on 16th notes of the current tempo ----------
+  let lastTime = 0, acc = 0;
+  function loop(ts) {
+    const dt = lastTime ? ts - lastTime : 0;
+    lastTime = ts;
+    if (state.running && !state.paused) {
+      const slow = ts < state.slowUntil ? 2 : 1;
+      const stepMs = (60000 / state.bpm / 4) * slow * 1.6;   // ×1.6 keeps it playable while staying locked to the beat
+      acc += dt;
+      if (acc > stepMs * 3) acc = stepMs;                    // don't jump after a tab switch
+      while (acc >= stepMs && state.running) { acc -= stepMs; tick(); }
+    }
+    draw(ts);
+    requestAnimationFrame(loop);
+  }
+
+  // ---------- Drawing ----------
+  function roundRect(x, y, w, h, r, fill) {
+    ctx.beginPath();
+    ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h);
+    ctx.fillStyle = fill;
+    ctx.fill();
+  }
+
+  function draw(ts) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // beat-reactive grid
+    const beatPhase = state.running ? (state.step % 4) / 4 : 0;
+    ctx.fillStyle = '#101116';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    for (let x = 0; x < GRID; x++) {
+      for (let y = 0; y < GRID; y++) {
+        if ((x + y) % 2 === 0) { ctx.fillStyle = '#14161c'; ctx.fillRect(x * CELL, y * CELL, CELL, CELL); }
+      }
+    }
+    if (state.running && state.step % 4 === 1) {
+      ctx.fillStyle = 'rgba(242,193,78,0.04)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+    if (walls) {
+      ctx.strokeStyle = '#3d4250';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(2, 2, canvas.width - 4, canvas.height - 4);
+    }
+
+    // hazards
+    state.hazards.forEach(h => {
+      roundRect(h.x * CELL + 3, h.y * CELL + 3, CELL - 6, CELL - 6, 6, '#ef5d60');
+      ctx.strokeStyle = '#2a0d0e'; ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(h.x * CELL + 10, h.y * CELL + CELL / 2);
+      for (let i = 0; i < 4; i++) ctx.lineTo(h.x * CELL + 10 + i * 4 + 2, h.y * CELL + CELL / 2 + (i % 2 ? 6 : -6));
+      ctx.stroke();
+    });
+
+    // food: a pulsing track tile with a note glyph
+    if (state.food) {
+      const pulse = 1 + 0.08 * Math.sin(ts / 120);
+      const s = (CELL - 6) * pulse, o = (CELL - s) / 2;
+      roundRect(state.food.x * CELL + o, state.food.y * CELL + o, s, s, 7, state.food.color);
+      ctx.fillStyle = '#16171c';
+      ctx.font = `bold ${Math.floor(CELL * 0.6)}px Arial`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('♪', state.food.x * CELL + CELL / 2, state.food.y * CELL + CELL / 2 + 1);
+    }
+
+    // power-up: spinning record
+    if (state.power) {
+      const p = state.power, cx = p.x * CELL + CELL / 2, cy = p.y * CELL + CELL / 2;
+      const blink = state.powerTimer < 15 && Math.floor(ts / 120) % 2;
+      if (!blink) {
+        ctx.fillStyle = POWERUPS[p.kind].color;
+        ctx.beginPath(); ctx.arc(cx, cy, CELL * 0.42, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#16171c';
+        ctx.beginPath(); ctx.arc(cx, cy, CELL * 0.12, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(cx, cy, CELL * 0.28, ts / 200, ts / 200 + 1.5); ctx.stroke();
+      }
+    }
+
+    // snake: a cable whose segments take on the colors of the unlocked layers
+    const ghost = performance.now() < state.ghostUntil;
+    ctx.globalAlpha = ghost ? 0.5 : 1;
+    state.snake.forEach((p, i) => {
+      const layerColor = state.layers ? LAYERS[i % state.layers].color : '#d7dae2';
+      const pad = i === 0 ? 2 : 4;
+      roundRect(p.x * CELL + pad, p.y * CELL + pad, CELL - pad * 2, CELL - pad * 2, i === 0 ? 9 : 6, i === 0 ? '#ffffff' : layerColor);
+    });
+    // eyes
+    const h = state.snake[0];
+    ctx.fillStyle = '#15161b';
+    const ex = h.x * CELL + CELL / 2 + state.dir.x * 6, ey = h.y * CELL + CELL / 2 + state.dir.y * 6;
+    const px = state.dir.y * 6, py = state.dir.x * 6;
+    ctx.beginPath(); ctx.arc(ex + px, ey + py, 3.2, 0, Math.PI * 2); ctx.arc(ex - px, ey - py, 3.2, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 1;
+
+    // particles
+    state.particles = state.particles.filter(pt => pt.life > 0);
+    state.particles.forEach(pt => {
+      pt.x += pt.vx; pt.y += pt.vy; pt.life -= 0.03;
+      ctx.globalAlpha = Math.max(pt.life, 0);
+      ctx.fillStyle = pt.color;
+      ctx.fillRect(pt.x - 3, pt.y - 3, 6, 6);
+    });
+    ctx.globalAlpha = 1;
+
+    // status line for active power-ups
+    const now = performance.now();
+    const msgs = [];
+    if (now < state.slowUntil) msgs.push('COMPRESSOR ' + Math.ceil((state.slowUntil - now) / 1000) + 's');
+    if (now < state.ghostUntil) msgs.push('MUTE ' + Math.ceil((state.ghostUntil - now) / 1000) + 's');
+    if (msgs.length) {
+      ctx.font = 'bold 16px Arial'; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+      ctx.fillStyle = '#eceef3';
+      ctx.fillText(msgs.join('   '), 14, canvas.height - 12);
+    }
+  }
+
+  // ---------- Controls ----------
+  function start() {
+    initAudio();
+    state = freshState();
+    LAYERS.forEach(l => $('strip-' + l.key).classList.remove('on'));
+    spawnFood();
+    state.running = true;
+    acc = 0;
+    ['startScreen', 'overScreen', 'pauseScreen'].forEach(id => $(id).classList.add('hidden'));
+    updateHud();
+  }
+  function togglePause() {
+    if (!state.running) return;
+    state.paused = !state.paused;
+    $('pauseScreen').classList.toggle('hidden', !state.paused);
+  }
+  function toggleSound() {
+    soundOn = !soundOn;
+    if (master) master.gain.value = soundOn ? 0.6 : 0;
+    const b = $('soundBtn');
+    b.textContent = 'Sound: ' + (soundOn ? 'ON' : 'OFF');
+    b.classList.toggle('on', soundOn);
+  }
+
+  $('startBtn').addEventListener('click', start);
+  $('againBtn').addEventListener('click', start);
+  $('resumeBtn').addEventListener('click', togglePause);
+  $('soundBtn').addEventListener('click', toggleSound);
+  $('wallsBtn').addEventListener('click', () => {
+    walls = !walls;
+    const b = $('wallsBtn');
+    b.textContent = 'Walls: ' + (walls ? 'ON' : 'OFF (wrap around)');
+    b.classList.toggle('on', walls);
+  });
+
+  const KEYMAP = {
+    ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1],
+    ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0],
+  };
+  document.addEventListener('keydown', e => {
+    if (KEYMAP[e.code]) { e.preventDefault(); setDir(...KEYMAP[e.code]); }
+    else if (e.code === 'Space') {
+      e.preventDefault();
+      if (!state.running) start(); else togglePause();
+    } else if (e.code === 'KeyM') toggleSound();
+  });
+
+  document.querySelectorAll('.pad button').forEach(b => {
+    b.addEventListener('click', () => {
+      const d = b.dataset.dir;
+      if (d === 'pause') return togglePause();
+      setDir(...{ up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[d]);
+    });
+  });
+
+  let touchStart = null;
+  canvas.addEventListener('touchstart', e => { const t = e.touches[0]; touchStart = { x: t.clientX, y: t.clientY }; }, { passive: true });
+  canvas.addEventListener('touchend', e => {
+    if (!touchStart) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - touchStart.x, dy = t.clientY - touchStart.y;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) > 24) {
+      if (Math.abs(dx) > Math.abs(dy)) setDir(Math.sign(dx), 0); else setDir(0, Math.sign(dy));
+    }
+    touchStart = null;
+  });
+
+  state = freshState();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
